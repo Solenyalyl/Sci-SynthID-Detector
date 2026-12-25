@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd -text
+*.npz binary
+*.pem -text
+metrics.csv -text
+LICENSE -text

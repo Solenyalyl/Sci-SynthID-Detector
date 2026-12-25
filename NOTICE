@@ -1,0 +1,30 @@
+Upstream project
+newideas99/gpt-image-synthid-detector
+https://github.com/newideas99/gpt-image-synthid-detector/tree/5495e09c62dc26112f9a0e6cfab469f9a10f37e3
+PolyForm Noncommercial License 1.0.0
+https://github.com/newideas99/gpt-image-synthid-detector/blob/5495e09c62dc26112f9a0e6cfab469f9a10f37e3/LICENSE
+
+Required Notice: Copyright 2026 Jacob Ferrari (github.com/newideas99)
+
+This notice identifies the upstream author. The upstream author is not
+responsible for the downstream v12 implementation or its evaluation.
+The v12 research project replaced the upstream CNN ensemble with a
+separately trained SVM using regional pixel residual statistics.
+No upstream checkpoint is bundled here.
+
+The v12 inference code and weights are distributed for noncommercial
+research under the accompanying PolyForm Noncommercial License 1.0.0.
+
+Third-party trust material
+The Coalition for Content Provenance and Authenticity (C2PA)
+https://github.com/c2pa-org/conformance-public/tree/main/trust-list
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+The two PEM files in trust/ are unmodified local snapshots of the C2PA
+manifest and timestamp trust lists. The source may have changed since
+the snapshots were taken. SHA256SUMS identifies the distributed files.
+
+External dependency (installed separately)
+Content Authenticity Initiative, c2pa-python 0.39.2
+https://github.com/contentauth/c2pa-python
+https://pypi.org/project/c2pa-python/0.39.2/
+MIT OR Apache-2.0. External dependencies retain their own licenses.

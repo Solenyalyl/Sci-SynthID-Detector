@@ -1,0 +1,20 @@
+# Public release allowlist. Add new files explicitly.
+/*
+!/.gitattributes
+!/.gitignore
+!/Check-Sci-v12.cmd
+!/credentials.py
+!/detect.py
+!/LICENSE
+!/metrics.csv
+!/NOTICE
+!/README.md
+!/requirements.txt
+!/screening.py
+!/test_screen.py
+!/weights.npz
+!/SHA256SUMS
+!/trust/
+/trust/*
+!/trust/C2PA-TRUST-LIST.pem
+!/trust/C2PA-TSA-TRUST-LIST.pem
