@@ -1,51 +1,53 @@
 # Sci-SynthID Detector · v12
 
-**科研配图的本地像素筛查与 C2PA 凭证核验**　·　CPU 推理　·　非商业研究
+**English** · [简体中文](./README.zh-CN.md)
 
-Offline screening for scientific figures with a separate C2PA credential check. This unofficial research tool does not establish the presence or absence of a SynthID watermark.
+**Offline pixel screening and C2PA verification for scientific figures** · CPU inference · Noncommercial research
 
-[快速开始](#快速开始) · [总体性能对比](#总体性能对比) · [结果解读](#结果解读) · [模型与改进](#模型与改进) · [来源与许可](#来源与许可)
+[Download v12.0.0](https://github.com/Solenyalyl/Sci-SynthID-Detector/releases/download/v12.0.0/Sci-SynthID-Detector-v12.zip) · [Quick start](#quick-start) · [Benchmarks](#benchmarks) · [Reading the results](#reading-the-results) · [Model changes](#model-changes) · [Credits and licensing](#credits-and-licensing)
 
-这个项目基于 **Jacob Ferrari（[newideas99](https://github.com/newideas99)）** 的 [gpt-image-synthid-detector](https://github.com/newideas99/gpt-image-synthid-detector/tree/5495e09c62dc26112f9a0e6cfab469f9a10f37e3) 开展。v12 是本项目的版本号。我们重新设计了像素特征和分类器，并加入独立的 C2PA 核验。发布包提供推理所需的代码和权重。
+This project builds on [gpt-image-synthid-detector](https://github.com/newideas99/gpt-image-synthid-detector/tree/5495e09c62dc26112f9a0e6cfab469f9a10f37e3) by **Jacob Ferrari ([newideas99](https://github.com/newideas99))**. We use v12 to identify this project’s release. We redesigned the pixel features, trained a new classifier and added an independent check for embedded C2PA credentials. The release includes inference code and model weights.
 
-> **使用边界**　像素分数反映本地模型的判定，不能当作水印概率、作者身份证明或学术不端证据。C2PA 单独核验文件中的签名及内容绑定。两项结果可能不同。需要确认 OpenAI 信号时，可在获得图片上传授权后使用 [OpenAI 官方验证页](https://openai.com/research/verify/)。
+> **How to use the results**
+>
+> The local score cannot establish whether a SynthID watermark is present, identify the author or prove research misconduct. It does not represent a probability. The C2PA check verifies the signature and its binding to the file independently, so the two checks can disagree. If you have permission to upload the image, use [OpenAI’s verification page](https://openai.com/research/verify/) to check for OpenAI signals.
 
-## 总体性能对比
+## Benchmarks
 
-在 **413 张混合参考图** 上，误报从 237 张降至 1 张。在 **12 张有 OpenAI 官方逐图核验记录的图片** 上，v12 判对 10 张，仍有 **1 张误报、1 张漏检**。两组重叠 9 张，不能加总。样本有限，以下数值只描述这些文件上的表现。
+On **413 mixed-reference images**, false positives fell from 237 to 1. On **12 images checked individually with OpenAI’s verifier**, v12 classified 10 correctly, with **one false positive and one false negative**. The sets share nine images. Do not add their counts together. These results describe only the files evaluated here.
 
-| 指标 | 混合参考 · 原版 | 混合参考 · v12 | 官方核验 · 原版 | 官方核验 · v12 |
+| Metric | Mixed · Baseline | Mixed · v12 | Verifier · Baseline | Verifier · v12 |
 | :--- | ---: | ---: | ---: | ---: |
-| 样本数 | 413 | 413 | 12 | 12 |
-| 真阳性 TP | 16 | 21 | 4 | 8 |
-| 假阳性 FP | 237 | 1 | 2 | 1 |
-| 真阴性 TN | 155 | 391 | 1 | 2 |
-| 假阴性 FN | 5 | 0 | 5 | 1 |
-| **准确率** | 41.40% | **99.76%** | 41.67% | **83.33%** |
-| 真阳性率 TPR / 召回率 | 76.19% | 100.00% | 44.44% | 88.89% |
-| 假阳性率 FPR | 60.46% | 0.26% | 66.67% | 33.33% |
-| 真阴性率 TNR / 特异度 | 39.54% | 99.74% | 33.33% | 66.67% |
-| 假阴性率 FNR | 23.81% | 0.00% | 55.56% | 11.11% |
-| 精确率 PPV | 6.32% | 95.45% | 66.67% | 88.89% |
-| 阴性预测值 NPV | 96.88% | 100.00% | 16.67% | 66.67% |
-| F1 | 11.68% | 97.67% | 53.33% | 88.89% |
-| 平衡准确率 | 57.87% | 99.87% | 38.89% | 77.78% |
-| 错误数 | 242 | 1 | 7 | 2 |
-| 准确率提高 | — | **58.35 个百分点** | — | **41.67 个百分点** |
-| 错误数相对减少 | — | **99.59%** | — | **71.43%** |
+| Images | 413 | 413 | 12 | 12 |
+| True positives (TP) | 16 | 21 | 4 | 8 |
+| False positives (FP) | 237 | 1 | 2 | 1 |
+| True negatives (TN) | 155 | 391 | 1 | 2 |
+| False negatives (FN) | 5 | 0 | 5 | 1 |
+| **Accuracy** | 41.40% | **99.76%** | 41.67% | **83.33%** |
+| True positive rate (recall) | 76.19% | 100.00% | 44.44% | 88.89% |
+| False positive rate | 60.46% | 0.26% | 66.67% | 33.33% |
+| True negative rate (specificity) | 39.54% | 99.74% | 33.33% | 66.67% |
+| False negative rate | 23.81% | 0.00% | 55.56% | 11.11% |
+| Precision (PPV) | 6.32% | 95.45% | 66.67% | 88.89% |
+| Negative predictive value (NPV) | 96.88% | 100.00% | 16.67% | 66.67% |
+| F1 score | 11.68% | 97.67% | 53.33% | 88.89% |
+| Balanced accuracy | 57.87% | 99.87% | 38.89% | 77.78% |
+| Total errors | 242 | 1 | 7 | 2 |
+| Accuracy gain | — | **58.35 pp** | — | **41.67 pp** |
+| Relative error reduction | — | **99.59%** | — | **71.43%** |
 
-[下载汇总指标 CSV](metrics.csv)。准确率差值按未舍入的比例计算。错误数相对减少量为（原版错误数 − v12 错误数）÷ 原版错误数。两版均以整图分数严格大于 0.5 为阳性，未将 C2PA 结果计入分类或评分。
+[View aggregate metrics (CSV)](metrics.csv). Accuracy gains use unrounded values and are expressed in percentage points (pp). Relative error reduction equals the decrease in errors divided by the baseline error count. Both models use a whole-image score strictly greater than 0.5 for a positive result. C2PA results do not affect the scores or classifications.
 
-### 评测范围与退步案例
+### Scope and known errors
 
-- **混合参考组**有 21 个阳性参考和 392 个阴性参考。包括 321 张 Blender 渲染、40 张统计图、2 张同场景科研渲染、27 张 FLUX 来源图、15 张 GPT 来源图和 8 张在组建时已有官方核验记录的图片。来源标签只能作为参考。历次开发中观察过这组表现，不能视为全新盲测。
-- **官方核验组**有 9 张官方检出 OpenAI SynthID、3 张官方未检出。除原有 8 张外，还对 4 张重点样本做了定向复核，其中 1 张已在混合组中。样本选择有偏，尤其是阴性仅 3 张。这里的“官方”仅指标签来源，模型和性能评测均由本项目提供。
-- **主要改善**集中在渲染图。Blender 组误报由 213/321 降至 0/321，统计图由 8/40 降至 0/40，同场景科研渲染由 2/2 降至 0/2。这些结果不能外推到所有科研图。
-- **退步和剩余错误**包括一张官方阳性图从 0.889 降至 0.318，原版判对而 v12 漏检。另有一张官方未检出的 FLUX 来源图在 v12 仍为 0.506。还有一张官方阳性科研图仅为 0.552，接近阈值。
+- **Mixed-reference set.** The 21 positive and 392 negative references comprise 321 Blender renders, 40 charts, two scientific renders of the same scene, 27 FLUX images, 15 GPT images and eight files that already had individual verifier results. Source labels are proxies. We reviewed results on this set during development, so it cannot serve as a fresh blind test.
+- **Verifier set.** OpenAI’s verifier detected an OpenAI SynthID watermark in nine images and reported no detection in three. We supplemented the original eight with four targeted checks, one of which covered an image already in the mixed set. Targeted selection and the small number of negatives limit generalization. OpenAI supplied the verification results. We performed the model evaluation.
+- **Largest gains.** False positives fell from 213/321 to 0/321 on Blender renders, from 8/40 to 0/40 on charts and from 2/2 to 0/2 on the two same-scene renders. Other scientific figures may behave differently.
+- **Regressions and remaining errors.** One verifier-positive image fell from 0.889 to 0.318, turning a correct baseline result into a miss. One FLUX image with no detection by the verifier still scored 0.506. A verifier-positive scientific figure scored only 0.552, close to the threshold.
 
-## 快速开始
+## Quick start
 
-已验证环境为 Windows x64、Python 3.10 和 CPU。先解压或克隆仓库，在包含 `detect.py` 的目录打开终端。安装依赖需要联网，之后可以离线使用。将下方示例路径换成本机图片路径。
+We tested CPU inference on Windows x64 with Python 3.10. Extract the release archive or clone the repository, then open a terminal in the directory containing `detect.py`. Installing dependencies requires internet access. You can run both checks offline afterward. Replace the sample paths with your own files.
 
 **Windows PowerShell**
 
@@ -56,9 +58,9 @@ py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe detect.py "D:\images\figure.png"
 ```
 
-也可将一张或多张图片拖到 `Check-Sci-v12.cmd`。脚本优先使用本目录的 `.venv`。
+You can also drag one or more images onto `Check-Sci-v12.cmd`. The launcher prefers the local `.venv` environment.
 
-**macOS / Linux 参考命令**（需要平台有对应版本的依赖包，未在这些系统实测）
+**macOS and Linux** (untested, requires compatible builds of the pinned dependencies)
 
 ```bash
 python3.10 -m venv .venv
@@ -67,7 +69,7 @@ python3.10 -m venv .venv
 .venv/bin/python detect.py "figure.png"
 ```
 
-激活虚拟环境后，可选择以下命令。
+With the virtual environment active, you can run either check separately or process several files at once.
 
 ```bash
 python detect.py "figure.png" "photo.jpg"
@@ -76,53 +78,53 @@ python detect.py --screen-only "figure.webp"
 python detect.py --c2pa-only "figure.png"
 ```
 
-支持单帧 PNG、JPEG 和 WebP，单文件上限 160 MiB，保留 Pillow 的大图保护。像素筛查要求短边至少 128 像素，最长边不超过短边的 12 倍。尺寸不满足筛查要求时，仍会尝试核验内嵌凭证。透明图按 RGB 读取。请优先检查原文件，转码、裁切和缩放都可能改变结果。
+The tool accepts single-frame PNG, JPEG and WebP images up to 160 MiB per file. Pillow’s large-image safeguards remain enabled. Pixel screening requires a short edge of at least 128 pixels and an aspect ratio of at most 12:1. The tool still attempts C2PA verification when the dimensions fall outside those limits. It reads transparent images as RGB without compositing a background. Use the original file when possible. Re-encoding, cropping and resizing can change the results.
 
-## 结果解读
+## Reading the results
 
-默认只向终端输出。使用 `--json` 时每张图片输出一行 JSON，包括文件名和可能来自签名的字段。分享日志前请检查隐私。退出码 0 表示请求的检查已完成，1 表示至少一个文件或组件无法完成检查，2 表示命令参数错误。
+The CLI prints results to the terminal by default. With `--json`, it writes one JSON object per image. Check logs for filenames and signature metadata before sharing them. Exit code 0 means the requested checks completed, 1 means at least one file or component could not be checked, and 2 indicates invalid arguments.
 
-- `synthid_screen.score` 是整图分数。`above_threshold` 表示是否严格超过 0.5。0.4 至 0.6 附近、窗口判断有分歧或省略某个窗口后结论翻转时，请查看 `review`。
-- `regions` 依次给出从左到右、从上到下的 15 个窗口分数。`columns` 表示每行窗口数。`leave_one_out` 给出逐个省略窗口后的整图分数。局部分数仅用于检查稳定性，不能定位水印。
-- `c2pa.state` 反映独立的内嵌凭证检查。`openai_issuer` 仅在凭证可信且主体字段匹配预设 OpenAI 名称时为真。`openai_ai_creation` 还要求创建动作声明算法生成。缺失凭证或名称未匹配时，不能据此排除 AI 生成。
+- `synthid_screen.score` is the whole-image score. `above_threshold` is true only for scores above 0.5. Check `review` when the score is near the threshold (roughly 0.4–0.6), windows disagree or omitting a window changes the classification.
+- `regions` gives 15 scores from left to right, then top to bottom. `columns` gives the number of windows per row. `leave_one_out` reports whole-image scores after omitting each window in turn. These values help assess stability and cannot locate a watermark.
+- `c2pa.state` reports the embedded credential check. `openai_issuer` requires a trusted credential and a match against a predefined list of OpenAI issuer names. `openai_ai_creation` also requires a creation action that declares algorithmically generated media. Missing credentials or an unmatched issuer cannot rule out AI generation.
 
-| C2PA 状态 | 含义 |
+| C2PA state | Meaning |
 | --- | --- |
-| `trusted` | 签名、文件内容绑定和签发链通过本地核验。时间戳信任另看 `timestamp_trusted` |
-| `valid_untrusted` | 签名与内容匹配，但本地列表未确认签发链 |
-| `not_found` | 未找到内嵌凭证 |
-| `invalid` | 凭证验证失败 |
-| `incomplete` | 无法同时确认签名与内容绑定 |
-| `unavailable` | 检查未完成，请检查依赖、信任列表或文件 |
+| `trusted` | Signature, content binding and signing chain passed local checks. See `timestamp_trusted` for timestamp trust. |
+| `valid_untrusted` | The signature and content match, but the local trust list could not confirm the signing chain. |
+| `not_found` | The reader found no embedded credential. |
+| `invalid` | Credential validation failed. |
+| `incomplete` | The reader could not confirm both the signature and the content binding. |
+| `unavailable` | The check could not finish. Check the dependencies, trust lists and input file. |
 
-核验仅使用随包提供的信任列表快照，关闭远程清单下载和在线 OCSP 查询。证书信任状态可能随时间变化。工具不会上传图片，也不会查询历史样本库。
+Verification uses the bundled trust list snapshots. Remote manifest downloads and online OCSP checks are disabled. Certificate trust can change over time. The tool does not upload images or query a database of previously checked files.
 
-## 模型与改进
+## Model changes
 
-| 环节 | 原项目基线 | 本项目 v12 |
+| Component | Upstream baseline | This project · v12 |
 | --- | --- | --- |
-| 输入 | 缩放后取中心区域 | 原生像素取 15 个窗口，横图 5×3，竖图 3×5 |
-| 分类 | ResNet-18、ResNet-34、EfficientNet-B0 集成 | 单独训练的 RBF 核支持向量机，以残差自相关和频谱为主要依据 |
-| 判定解释 | 整图分数 | 整图分数、分区分数和逐窗省略检查 |
-| 来源核验 | 本次仅对比像素分类 | 单独报告 C2PA 结果、信任链和内容绑定 |
+| Input | Center crop after resizing | 15 native-resolution windows, 5 × 3 for landscape or square images and 3 × 5 for portrait images |
+| Classifier | ResNet-18, ResNet-34 and EfficientNet-B0 ensemble | Independently trained RBF kernel SVM using residual autocorrelation and spectral features |
+| Diagnostics | Whole-image score | Whole-image score, individual window scores and leave-one-window-out checks |
+| Provenance | Only pixel classification evaluated here | Separate C2PA, signing chain and content binding results |
 
-我们加入了图表、Blender 科研渲染等易误报的阴性对照，并补充逐图核验的阳性样本，以减少视觉风格的干扰。无法证明模型只学习了水印信号。v12 没有沿用原项目的 CNN 权重。
+We added hard negative examples, including charts and Blender renders, along with individually verified positive examples to reduce sensitivity to visual style. We cannot establish that the model relies exclusively on watermark signals. The v12 classifier uses its own weights and does not reuse the upstream CNN checkpoints.
 
-每个窗口边长为 256 像素，短边不足 256 时采用 128 像素。整图先对窗口特征取均值，再归一化和分类。476 维向量分为 60、288、128 三段，核距离权重为 0、1、2，γ 为 0.3。输出分数是分类间隔经 Sigmoid 变换后的显示值。
+Each window measures 256 × 256 pixels, or 128 × 128 when the short edge is below 256 pixels. The model averages window features before normalization and classification. The 476 features form three blocks of 60, 288 and 128 dimensions. Their kernel distance weights are 0, 1 and 2, with γ = 0.3. A sigmoid transform converts the decision margin into the displayed score.
 
-### 发布内容与数据边界
+### Release contents and privacy
 
-- [weights.npz](weights.npz) 为冻结的 v12 权重，含归一化参数、61 个支持向量、对偶系数和偏置。每个支持向量是由训练样本得到的数值特征，其中 3 个来自非公开提供的图像。权重保留这些特征，不能视为完全匿名化。
-- [detect.py](detect.py)、[screening.py](screening.py) 和 [credentials.py](credentials.py) 提供命令行、模型推理和 C2PA 核验。[test_screen.py](test_screen.py) 使用合成输入，不需要下载数据集。
-- 不提供原始图片、数据集清单、逐图哈希库、训练代码或单张检测报告。可以复现本模型的推理流程，无法单靠此仓库重新训练或逐图复算上述评测。部分公开参考样本来自 [bigdatamark/synthid-research](https://huggingface.co/datasets/bigdatamark/synthid-research)。
-- [SHA256SUMS](SHA256SUMS) 列出发布文件的完整性摘要。程序会核对权重和两份信任列表，替换文件后需重新审核对应摘要。
+- [weights.npz](weights.npz) contains the frozen v12 normalization parameters, 61 support vectors, dual coefficients and bias. Each support vector holds numerical features from a training example. Three came from privately supplied images. The weights retain these features and should not be treated as fully anonymized.
+- [detect.py](detect.py), [screening.py](screening.py) and [credentials.py](credentials.py) provide the CLI, inference and C2PA checks. [test_screen.py](test_screen.py) uses synthetic inputs and requires no dataset download.
+- The repository excludes original images, dataset manifests, per-image hash records, training code and individual reports. You can run inference with the supplied files. Retraining and reproducing the full evaluation require additional material. Some public reference images came from [bigdatamark/synthid-research](https://huggingface.co/datasets/bigdatamark/synthid-research).
+- [SHA256SUMS](SHA256SUMS) lists file checksums. The tool verifies the weights and both trust lists at runtime. Review the pinned checksums if you replace those files.
 
-## 来源与许可
+## Credits and licensing
 
-上游原作者为 **Jacob Ferrari**。基线固定在 [提交 5495e09](https://github.com/newideas99/gpt-image-synthid-detector/tree/5495e09c62dc26112f9a0e6cfab469f9a10f37e3)。v12 的实现、模型与测评由本下游项目负责，未获上游作者、OpenAI 或 Google 官方背书。
+**Jacob Ferrari** authored the upstream project. We used [commit 5495e09](https://github.com/newideas99/gpt-image-synthid-detector/tree/5495e09c62dc26112f9a0e6cfab469f9a10f37e3) as the baseline. This downstream project is responsible for the v12 implementation, model and evaluation. The upstream author, OpenAI and Google have not endorsed it.
 
 > Required Notice: Copyright 2026 Jacob Ferrari (github.com/newideas99)
 
-本项目推理代码和权重按 [PolyForm Noncommercial License 1.0.0](LICENSE) 发布，仅限非商业用途。请保留 [NOTICE](NOTICE) 与许可证。第三方材料遵从各自的授权条款。
+The inference code and weights are available under the [PolyForm Noncommercial License 1.0.0](LICENSE) for noncommercial use only. Retain the license and [NOTICE](NOTICE). Third-party materials remain subject to their respective terms.
 
-C2PA 核验使用单独安装的 [c2pa-python 0.39.2](https://pypi.org/project/c2pa-python/0.39.2/)。随附的两份 PEM 信任列表来自 [Coalition for Content Provenance and Authenticity](https://github.com/c2pa-org/conformance-public/tree/main/trust-list)，以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供，快照内容未修改。
+C2PA verification uses [c2pa-python 0.39.2](https://pypi.org/project/c2pa-python/0.39.2/), installed separately. The two bundled PEM files are unmodified trust list snapshots from the [Coalition for Content Provenance and Authenticity](https://github.com/c2pa-org/conformance-public/tree/main/trust-list), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -9,6 +9,7 @@
 !/metrics.csv
 !/NOTICE
 !/README.md
+!/README.zh-CN.md
 !/requirements.txt
 !/screening.py
 !/test_screen.py
